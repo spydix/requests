@@ -540,6 +540,33 @@ to hang indefinitely::
     requests.exceptions.Timeout: HTTPConnectionPool(host='github.com', port=80): Request timed out. (timeout=0.001)
 
 
+The ``timeout`` parameter accepts either a single float or a tuple of two
+floats:
+
+- **Single float**: applies to both the connect and read phases of the
+  request. This is the most common usage and is equivalent to passing
+  ``(timeout, timeout)``::
+
+    >>> requests.get('https://github.com/', timeout=5)
+
+- **Tuple of floats**: lets you set separate connect and read timeouts.
+  The first value is the connect timeout (time to establish the TCP
+  connection), the second is the read timeout (time to receive data
+  once connected)::
+
+    >>> requests.get('https://github.com/', timeout=(3.05, 27))
+
+  Setting a shorter connect timeout is useful when you want to fail
+  fast on unreachable hosts, while keeping a longer read timeout for
+  slow but responsive servers.
+
+If the server does not respond within the specified read timeout, a
+``requests.exceptions.ReadTimeout`` is raised. If the connection cannot
+be established within the connect timeout, a
+``requests.exceptions.ConnectTimeout`` is raised. Both inherit from
+``requests.exceptions.Timeout``.
+
+
 .. admonition:: Note
 
     ``timeout`` is not a time limit on the entire response download;
